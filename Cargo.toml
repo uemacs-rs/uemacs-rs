@@ -1,0 +1,32 @@
+[package]
+name = "uemacs-rs"
+version = "0.1.0"
+edition = "2021"
+description = "A modern Rust reimplementation of uEmacs/PK, with the same old keybindings"
+readme = "README.md"
+
+[[bin]]
+name = "em"
+path = "src/main.rs"
+
+[lib]
+name = "uemacs"
+path = "src/lib.rs"
+
+[features]
+default = ["gui"]
+# The egui frontend. Build with --no-default-features to get just the editor
+# core, which is what the test suite exercises.
+gui = ["dep:eframe", "dep:winit", "dep:rfd"]
+
+[dependencies]
+eframe = { version = "0.38", optional = true, default-features = false, features = [
+    "glow", "wayland", "x11", "default_fonts", "clipboard",
+] }
+# Pulled in directly only to make sure `wayland-csd-adwaita` (one of winit's
+# default features) is on: on GNOME/Wayland that draws the window with
+# sctk-adwaita, libadwaita-style client-side decorations.
+winit = { version = "0.30", optional = true }
+# Open/Save dialogs through the XDG desktop portal: the native GNOME file
+# chooser on Fedora and Ubuntu, with no GTK needed at build time.
+rfd = { version = "0.18", optional = true, default-features = false, features = ["xdg-portal", "wayland"] }
